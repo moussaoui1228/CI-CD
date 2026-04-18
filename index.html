@@ -1,7 +1,43 @@
 <!DOCTYPE html>
 <html>
   <body>
-    <h1>Hello CI/CD 🚀</h1>
-    <h1>i updated it now hehe </h1>
+    <h1>My Notes</h1>
+
+    <input id="noteInput" placeholder="Write something..." />
+    <button onclick="addNote()">Add</button>
+
+    <ul id="notesList"></ul>
+
+    <script type="module">
+      import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+      const supabase = createClient('https://wrvhvgmczobxjejorzxq.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indydmh2Z21jem9ieGplam9yenhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1Mjk0NjgsImV4cCI6MjA5MjEwNTQ2OH0.31MQ5kwjlnODs_RegNUqkuI_d7P6c9wRLHLfXDuG-tg')
+
+      async function loadNotes() {
+        const { data } = await supabase.from('notes').select('*')
+
+        const list = document.getElementById('notesList')
+        list.innerHTML = ''
+
+        data.forEach(note => {
+          const li = document.createElement('li')
+          li.textContent = note.content
+          list.appendChild(li)
+        })
+      }
+
+      window.addNote = async function () {
+        const input = document.getElementById('noteInput')
+
+        await supabase.from('notes').insert({
+          content: input.value
+        })
+
+        input.value = ''
+        loadNotes()
+      }
+
+      loadNotes()
+    </script>
   </body>
 </html>
